@@ -51,6 +51,8 @@ def image_dimensions(path):
                     raise ValueError("not a JPEG file: bad marker")
                 code = marker[1]
                 if code in (0xC0, 0xC1, 0xC2):  # SOF0/1/2: dimensions live here
+                    # Segment layout: 2-byte length, 1-byte precision,
+                    # then height and width as 2-byte big-endian values.
                     handle.read(2)  # segment length, not part of the data
                     handle.read(1)  # sample precision
                     height, width = struct.unpack(">HH", handle.read(4))
