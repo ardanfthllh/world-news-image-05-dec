@@ -87,7 +87,26 @@ def main():
         return 1
 
     shutil.copyfile(source, target)
-    print(f"wrote {target}: {fmt} {width}x{height}, {size} bytes (gate: ok)")
+
+    # Post-copy verification: read the output file back and compare its
+    # bytes with the source, not just its size. A truncated or corrupted
+    # copy must fail loudly instead of passing the gate silently.
+    with open(source, "rb") as handle:
+        source_bytes = handle.read()
+    with open(target, "rb") as handle:
+        output_bytes = handle.read()
+    if output_bytes != source_bytes:
+        print(
+            f"VERIFY FAIL: {target} differs from {source} "
+            f"({len(output_bytes)} bytes vs {len(source_bytes)} bytes)",
+            file=sys.stderr,
+        )
+        return 1
+
+    print(
+        f"wrote {target}: {fmt} {width}x{height}, {size} bytes (gate: ok); "
+        f"verified output bytes identical to source ({len(output_bytes)} bytes)"
+    )
     return 0
 
 
